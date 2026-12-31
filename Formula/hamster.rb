@@ -4,7 +4,7 @@ class Hamster < Formula
   desc "Time tracking application"
   homepage "https://github.com/projecthamster/hamster"
   url "https://github.com/projecthamster/hamster/archive/refs/tags/v3.1-rc1.tar.gz"
-  sha256 "b352d8f3991bdf5ba41393a0dba6d32aafe07ae91b5385c8fb556b345582b875"
+  sha256 "f8401194d4613d40b43be4993ef37b31183854b710eb286ed24b8af385c55fb3"
   license all_of: ["GPL-3.0-or-later", "CC-BY-SA-3.0"]
 
   # This is a draft tap formula. Homebrew/core currently lacks dbus-python
@@ -39,11 +39,11 @@ class Hamster < Formula
     pyver = Language::Python.major_minor_version("python3.14")
     site_packages = libexec/"lib/python#{pyver}/site-packages"
 
-    system venv.python, "./waf", "configure",
+    system({ "PYTHONDIR" => site_packages, "PYTHONARCHDIR" => site_packages },
+           venv.python, "./waf", "configure",
            "--prefix=#{prefix}",
-           "--pythondir=#{site_packages}",
            "--skip-gsettings",
-           "--skip-icon-cache-update"
+           "--skip-icon-cache-update")
     system venv.python, "./waf", "build", "--verbose"
     system venv.python, "./waf", "install"
 

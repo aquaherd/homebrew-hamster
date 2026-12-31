@@ -14,8 +14,11 @@ class DbusPython < Formula
 
   def install
     python = formula_opt_bin("python@3.14")/"python3.14"
+    site_packages = prefix/Language::Python.site_packages(python)
     system "meson", "setup", "build",
            "-Dpython=#{python}",
+           "-Dpython.platlibdir=#{site_packages}",
+           "-Dpython.purelibdir=#{site_packages}",
            "-Ddoc=disabled",
            "-Dtests=disabled",
            *std_meson_args
