@@ -13,7 +13,7 @@ class DbusPython < Formula
   depends_on "python@3.14"
 
   def install
-    python = Formula["python@3.14"].opt_bin/"python3.14"
+    python = formula_opt_bin("python@3.14")/"python3.14"
     system "meson", "setup", "build",
            "-Dpython=#{python}",
            "-Ddoc=disabled",
@@ -24,7 +24,7 @@ class DbusPython < Formula
   end
 
   test do
-    python = Formula["python@3.14"].opt_bin/"python3.14"
+    python = formula_opt_bin("python@3.14")/"python3.14"
     system python, "-c", "import dbus; print(dbus.__version__)"
   end
 end

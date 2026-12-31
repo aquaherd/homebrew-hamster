@@ -22,9 +22,9 @@ class Hamster < Formula
   depends_on "python@3.14"
 
   def install
-    ENV.prepend_path "PATH", Formula["gettext"].opt_bin
-    ENV.prepend_path "PATH", Formula["intltool"].opt_bin
-    ENV.prepend_path "PATH", Formula["itstool"].opt_bin
+    ENV.prepend_path "PATH", formula_opt_bin("gettext")
+    ENV.prepend_path "PATH", formula_opt_bin("intltool")
+    ENV.prepend_path "PATH", formula_opt_bin("itstool")
 
     venv = virtualenv_create(libexec, "python3.14")
 
@@ -32,7 +32,7 @@ class Hamster < Formula
     # interpreter instead so the build and install use the same Python.
     inreplace "wscript" do |s|
       s.gsub!(/^import subprocess$/, "import subprocess\nimport sys")
-      s.gsub!(/\["python3", "src\/hamster\/version\.py"\]/,
+      s.gsub!('["python3", "src/hamster/version.py"]',
               '[sys.executable, "src/hamster/version.py"]')
     end
 
@@ -49,9 +49,9 @@ class Hamster < Formula
 
     # Point installed scripts at the virtualenv Python.
     inreplace [
-      "#{prefix}/bin/hamster",
-      "#{prefix}/libexec/hamster/hamster-service",
-      "#{prefix}/libexec/hamster/hamster-windows-service",
+      bin/"hamster",
+      libexec/"hamster/hamster-service",
+      libexec/"hamster/hamster-windows-service",
     ], "#!/usr/bin/env python3", "#!#{libexec}/bin/python"
 
     # Install the schema for Homebrew's post-install schema compilation.
@@ -59,8 +59,8 @@ class Hamster < Formula
 
     # Avoid baking versioned Cellar paths into generated files.
     inreplace site_packages/"hamster/defs.py", prefix.to_s, opt_prefix.to_s
-    inreplace Dir["#{prefix}/share/dbus-1/services/*.service"], prefix.to_s, opt_prefix.to_s
-    inreplace "#{prefix}/share/applications/org.gnome.Hamster.GUI.desktop",
+    inreplace Dir[share/"dbus-1/services/*.service"], prefix.to_s, opt_prefix.to_s
+    inreplace share/"applications/org.gnome.Hamster.GUI.desktop",
               prefix.to_s, opt_prefix.to_s
   end
 
