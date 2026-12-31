@@ -81,6 +81,25 @@ class Hamster < Formula
   end
 
   test do
-    assert_match "Usage:", shell_output("#{bin}/hamster --help")
+    bus = testpath/"bus"
+    pid = fork do
+      exec formula_opt_bin("dbus")/"dbus-daemon", "--session", "--nofork",
+           "--nopidfile", "--address=unix:path=#{bus}"
+    end
+    begin
+      sleep 0.1 until bus.exist?
+      ENV["DBUS_SESSION_BUS_ADDRESS"] = "unix:path=#{bus}"
+      ENV["XDG_DATA_HOME"] = (testpath/"data").to_s
+      ENV["XDG_CONFIG_HOME"] = (testpath/"config").to_s
+      ENV["XDG_CACHE_HOME"] = (testpath/"cache").to_s
+      ENV["XDG_RUNTIME_DIR"] = (testpath/"run").to_s
+      (testpath/"run").mkpath
+      chmod 0700, testpath/"run"
+
+      assert_match "Usage:", shell_output("#{bin}/hamster --help")
+    ensure
+      Process.kill("TERM", pid)
+      Process.wait(pid)
+    end
   end
 end
